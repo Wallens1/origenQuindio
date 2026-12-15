@@ -20,6 +20,7 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 
@@ -51,6 +52,12 @@ public class LoteService {
     }
 
     public List<Lote> listar(String fincaId, String variedad, Proceso proceso, Integer altitudMin) {
+        return listar(fincaId, null, variedad, proceso, altitudMin, null, null);
+    }
+
+    /** Filtra por finca, proveedor, variedad, proceso, altitud mínima y rango de fecha de cosecha. */
+    public List<Lote> listar(String fincaId, String proveedorId, String variedad, Proceso proceso, Integer altitudMin,
+            LocalDate cosechaDesde, LocalDate cosechaHasta) {
         Query query = new Query().with(Sort.by(Sort.Direction.DESC, "fechaCosecha"));
         if (fincaId != null) {
             referencias.exigirIdValido("fincaId", fincaId);
@@ -64,6 +71,20 @@ public class LoteService {
         }
         if (altitudMin != null) {
             query.addCriteria(Criteria.where("finca.altitudMsnm").gte(altitudMin));
+        }
+        if (proveedorId != null) {
+            referencias.exigirIdValido("proveedorId", proveedorId);
+            query.addCriteria(Criteria.where("proveedorId").is(new ObjectId(proveedorId)));
+        }
+        if (cosechaDesde != null || cosechaHasta != null) {
+            Criteria cosecha = Criteria.where("fechaCosecha");
+            if (cosechaDesde != null) {
+                cosecha.gte(cosechaDesde);
+            }
+            if (cosechaHasta != null) {
+                cosecha.lte(cosechaHasta);
+            }
+            query.addCriteria(cosecha);
         }
         return mongo.find(query, Lote.class);
     }

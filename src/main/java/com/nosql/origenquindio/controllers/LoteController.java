@@ -8,9 +8,11 @@ import com.nosql.origenquindio.entity.Proceso;
 import com.nosql.origenquindio.service.LoteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -28,9 +30,12 @@ public class LoteController {
 
     @GetMapping
     public List<Lote> listar(@RequestParam(required = false) String fincaId,
+            @RequestParam(required = false) String proveedorId,
             @RequestParam(required = false) String variedad, @RequestParam(required = false) Proceso proceso,
-            @RequestParam(required = false) Integer altitudMin) {
-        return loteService.listar(fincaId, variedad, proceso, altitudMin);
+            @RequestParam(required = false) Integer altitudMin,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate cosechaDesde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate cosechaHasta) {
+        return loteService.listar(fincaId, proveedorId, variedad, proceso, altitudMin, cosechaDesde, cosechaHasta);
     }
 
     @GetMapping("/{id}")
