@@ -6,9 +6,11 @@ import com.nosql.origenquindio.entity.Cata;
 import com.nosql.origenquindio.service.CataService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -25,8 +27,11 @@ public class CataController {
     }
 
     @GetMapping
-    public List<Cata> listar(@RequestParam(required = false) String loteId) {
-        return cataService.listar(loteId);
+    public List<Cata> listar(@RequestParam(required = false) String loteId,
+            @RequestParam(required = false) String catadorId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+        return cataService.listar(loteId, catadorId, desde, hasta);
     }
 
     @GetMapping("/promedio-por-variedad")

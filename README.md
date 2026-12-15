@@ -76,8 +76,42 @@ Configura en Atlas el acceso de red para la IP del equipo que ejecuta la aplicac
 | Proveedores, compras y lotes | `/api/proveedores`, `/api/compras`, `/api/lotes` |
 | Productos, tueste y empaque | `/api/productos`, `/api/tuestes`, `/api/empaques`, `/api/trazabilidad/bolsas/{codigo}` |
 | Clientes, pedidos y suscripciones | `/api/clientes`, `/api/pedidos`, `/api/suscripciones` |
+| Devoluciones | `/api/devoluciones` |
+| Calidad y frescura | `/api/calidad` |
+| Reportes | `/api/reportes/...` |
 
 Las rutas de consulta y los esquemas de entrada se pueden explorar en Swagger. La aplicación sirve la interfaz web desde `/`.
+
+- `/api/devoluciones`: devolución con reembolso o reemplazo; reingresa al inventario o se da de baja según el motivo.
+- `/api/calidad`: revisión de frescura (promoción y retiro), bajas con motivo y costo, alertas del café verde.
+- `/api/catas`: además de la consulta por lote, permite filtrar por catador y por rango de fechas; cada cata actualiza el resumen de puntajes del lote.
+- `/api/reportes/...`: `inventario`, `costo-inventario`, `ventas`, `proveedores`, `produccion`, `calidad`, `fincas`, `clientes` y `clima`. El reporte `clima` resume temperatura y lluvia por finca y por mes, y lo cruza con el puntaje de catación de los lotes de cada finca.
+
+`/api/usuarios` administra el equipo (tostadores, catadores, productores y vendedores).
+
+### Tareas programadas
+
+Todos los días a las 5:00 la aplicación revisa la frescura y genera los pedidos de las suscripciones. Las mismas tareas se pueden correr a mano con `POST /api/calidad/revision` y `POST /api/suscripciones/generar-pedidos`. Los días de promoción y retiro, la humedad aceptada y los meses de temporada alta se configuran en `application.properties`.
+
+### Aplicación web
+
+La aplicación web está en `src/main/resources/static` y usa HTML, CSS y JavaScript sin compilación. Cada pantalla es un módulo de `js/vistas`. Las fotos son de Unsplash, se cargan desde su servidor y cada una muestra el crédito de su autor.
+
+## Datos de demostración
+
+Para llenar una base vacía con doce meses de datos sintéticos relacionados, arranca con el perfil `demo` (si tienes configurado Atlas, esto escribirá datos en la nube):
+
+```bash
+./gradlew bootRun --args='--spring.profiles.active=demo'
+```
+
+En Windows PowerShell:
+
+```powershell
+.\gradlew.bat bootRun --args='--spring.profiles.active=demo'
+```
+
+La base de datos se crea automáticamente al insertar los primeros datos. No ejecutes el perfil `demo` si quieres mantenerla vacía. El cargador demo no reemplaza datos: solo carga si todas las colecciones del sistema están vacías. Incluye cinco fincas de los municipios de Pijao, Génova, Buenavista, Córdoba y Filandia, un año de clima y compras con precios variables, dos cataciones por lote, perfiles de clientes y demanda reforzada en temporada alta de Salento y Filandia.
 
 ## Pruebas
 
