@@ -37,8 +37,9 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('test') {
     useJUnitPlatform()
     // Las pruebas borran datos: siempre usan la base de pruebas del contenedor local.
-    environment 'ORIGEN_MONGODB_URI', 'mongodb://localhost:27027'
+    environment 'ORIGEN_MONGODB_URI', 'mongodb://localhost:27027/?directConnection=true'
     environment 'ORIGEN_MONGODB_DATABASE', 'origen_quindio_test'
+    systemProperty 'origen.tareas.activas', 'false'
     testLogging {
         events 'passed', 'failed'
     }

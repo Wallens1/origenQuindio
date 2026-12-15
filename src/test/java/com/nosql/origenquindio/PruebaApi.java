@@ -48,6 +48,19 @@ abstract class PruebaApi {
         return json.readTree(respuesta.getContentAsByteArray());
     }
 
+    protected JsonNode obtener(String ruta) throws Exception {
+        var respuesta = llamar(HttpMethod.GET, ruta, null).andReturn().getResponse();
+        assertEquals(200, respuesta.getStatus(), respuesta.getContentAsString());
+        return json.readTree(respuesta.getContentAsByteArray());
+    }
+
+    protected JsonNode enviar(HttpMethod metodo, String ruta, String cuerpo, int estadoEsperado) throws Exception {
+        var respuesta = llamar(metodo, ruta, cuerpo).andReturn().getResponse();
+        assertEquals(estadoEsperado, respuesta.getStatus(), respuesta.getContentAsString());
+        String texto = respuesta.getContentAsString();
+        return texto.isEmpty() ? null : json.readTree(texto);
+    }
+
     protected String crearUsuario(String email, String rol) throws Exception {
         return crear("/api/usuarios", """
                 {"nombre":"Persona de prueba","email":"%s","password":"clave-de-prueba","rol":"%s"}
