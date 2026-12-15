@@ -36,6 +36,26 @@ docker compose down
 
 No agregues `-v` si deseas conservar el volumen local.
 
+## Ejecutar el dataset de investigación
+
+El perfil `investigacion` carga en MongoDB local una copia anonimizada y fija del dataset de investigación: 20 colecciones y 76.879 documentos. Es un snapshot, no se conecta a Atlas ni se sincroniza con cambios posteriores. Este perfil selecciona `localhost:27027` y la base `origenquindio_investigacion`, incluso si existe un `.env` configurado para Atlas.
+
+Inicia MongoDB y la aplicación desde la raíz del proyecto:
+
+```bash
+docker compose up -d
+./gradlew bootRun --args='--spring.profiles.active=investigacion'
+```
+
+En Windows PowerShell:
+
+```powershell
+docker compose up -d
+.\gradlew.bat bootRun --args="--spring.profiles.active=investigacion"
+```
+
+La primera ejecución importa el snapshot por lotes. La carga solo se realiza si la base no contiene documentos; al terminar se guarda un marcador para evitar duplicados. Si la base ya tiene datos, el importador no los borra ni los modifica y omite la carga. Para conservar este comportamiento seguro, no ejecutes el perfil contra una base con datos que quieras reemplazar.
+
 ## Ejecutar con MongoDB Atlas
 
 Puedes configurar Atlas con variables de entorno o mediante un archivo `.env` local en la raíz del proyecto. El archivo `.env` está excluido de Git; no lo compartas ni lo subas.
