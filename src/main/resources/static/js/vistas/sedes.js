@@ -22,7 +22,6 @@ export default {
     vaciar(el,
       encabezado({
         titulo: 'Sedes', foto: 'tienda',
-        texto: 'La planta de Armenia tuesta y empaca; las tiendas y el canal en línea venden. Solo puede haber una planta.',
         acciones: [boton('Nueva sede', abrir, { tipo: 'claro', ic: 'plus' })],
       }),
       h('div', { class: 'seccion' }, zonaForm, panel({ cuerpo: lista })));

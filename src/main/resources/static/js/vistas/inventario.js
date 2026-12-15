@@ -28,7 +28,6 @@ export default {
     vaciar(el,
       encabezado({
         titulo: 'Inventario', foto: 'granos',
-        texto: 'Existencias en tiempo real en la planta, las cuatro tiendas y el canal en línea. Cada entrada y salida queda en el historial.',
       }),
       pestanas([{ id: 'existencias', texto: 'Existencias' }, { id: 'movimientos', texto: 'Movimientos' }], pestanaInicial || 'existencias',
         (id) => (id === 'existencias' ? existencias() : movimientos())),
@@ -43,7 +42,7 @@ export default {
         { nombre: 'incluirAgotadas', etiqueta: 'Mostrar agotadas', tipo: 'checkbox' },
       ], cargar);
       vaciar(zona, filtros, panel({
-        titulo: 'Existencias', texto: 'Seleccione una fila para ver su historial o trasladar bolsas a otra sede.', acciones: [resumen],
+        titulo: 'Existencias', acciones: [resumen],
         cuerpo: lista,
       }));
 
@@ -106,7 +105,7 @@ export default {
         { nombre: 'desde', etiqueta: 'Desde', tipo: 'date' },
         { nombre: 'hasta', etiqueta: 'Hasta', tipo: 'date' },
       ], cargar);
-      vaciar(zona, filtros, panel({ titulo: 'Historial de movimientos', texto: 'Se muestran los últimos 500 movimientos que cumplen los filtros.', cuerpo: lista }));
+      vaciar(zona, filtros, panel({ titulo: 'Historial de movimientos', cuerpo: lista }));
 
       async function cargar() {
         vaciar(lista, esqueleto(6));
