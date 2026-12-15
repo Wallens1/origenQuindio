@@ -11,6 +11,7 @@ import com.nosql.origenquindio.exception.RecursoNoEncontradoException;
 import com.nosql.origenquindio.exception.ReglaNegocioException;
 import com.nosql.origenquindio.repository.CataRepository;
 import lombok.RequiredArgsConstructor;
+import org.bson.types.ObjectId;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
@@ -19,6 +20,7 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.springframework.data.mongodb.core.aggregation.Aggregation.*;
@@ -40,11 +42,31 @@ public class CataService {
     }
 
     public List<Cata> listar(String loteId) {
-        if (loteId == null) {
-            return cataRepository.findAll();
+        return listar(loteId, null, null, null);
+    }
+
+    /** Catas filtradas por lote, catador y rango de fechas, de la más reciente a la más antigua. */
+    public List<Cata> listar(String loteId, String catadorId, LocalDate desde, LocalDate hasta) {
+        Query query = new Query().with(Sort.by(Sort.Direction.DESC, "fecha"));
+        if (loteId != null) {
+            referencias.exigirIdValido("loteId", loteId);
+            query.addCriteria(Criteria.where("loteId").is(new ObjectId(loteId)));
         }
-        referencias.exigirIdValido("loteId", loteId);
-        return cataRepository.findByLoteIdOrderByFechaDesc(loteId);
+        if (catadorId != null) {
+            referencias.exigirIdValido("catadorId", catadorId);
+            query.addCriteria(Criteria.where("catadorId").is(new ObjectId(catadorId)));
+        }
+        if (desde != null || hasta != null) {
+            Criteria fecha = Criteria.where("fecha");
+            if (desde != null) {
+                fecha.gte(desde);
+            }
+            if (hasta != null) {
+                fecha.lte(hasta);
+            }
+            query.addCriteria(fecha);
+        }
+        return mongo.find(query, Cata.class);
     }
 
     public Cata buscar(String id) {
