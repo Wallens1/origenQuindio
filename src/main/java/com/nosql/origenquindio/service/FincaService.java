@@ -69,6 +69,9 @@ public class FincaService {
         if (referencias.hayReferencias(Colecciones.REGISTROS_CLIMA, "fincaId", id)) {
             throw new ConflictoException("La finca tiene registros de clima");
         }
+        if (referencias.hayReferencias(Colecciones.PROVEEDORES, "fincaId", id)) {
+            throw new ConflictoException("La finca está registrada como proveedor");
+        }
         fincaRepository.deleteById(id);
     }
 

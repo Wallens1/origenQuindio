@@ -69,6 +69,9 @@ public class UsuarioService {
         if (referencias.hayReferencias(Colecciones.CATAS, "catadorId", id)) {
             throw new ConflictoException("El usuario tiene catas registradas");
         }
+        if (referencias.hayReferencias(Colecciones.TUESTES, "tostadorId", id)) {
+            throw new ConflictoException("El usuario tiene órdenes de tueste");
+        }
         usuarioRepository.deleteById(id);
     }
 
